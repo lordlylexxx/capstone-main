@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Smart Health Integration System - Healthcare Management Dashboard">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Smart Health">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Smart Health - Healthcare Management System</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Google Sign-In -->
+  <meta name="google-signin-client_id" content="YOUR_WEB_CLIENT_ID.apps.googleusercontent.com">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
+  <!-- Custom Animations CSS -->
+  <style>
+    /* Fade-in animation keyframes */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes typingEffect {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(26, 188, 156, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(26, 188, 156, 0.6); }
+    }
+    
+    /* Animation utility classes */
+    .animate-fade-in {
+      animation: fadeIn 1s ease-in forwards;
+    }
+    
+    .animate-fade-in-up {
+      animation: fadeInUp 1s ease-out forwards;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .animate-glow {
+      animation: glow 2s ease-in-out infinite;
+    }
+    
+    /* Staggered animation delays */
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    .delay-600 { animation-delay: 0.6s; }
+    .delay-700 { animation-delay: 0.7s; }
+    .delay-800 { animation-delay: 0.8s; }
+    
+    /* Description text styling */
+    .landing-description {
+      line-height: 1.8;
+      letter-spacing: 0.3px;
+    }
+    
+    .landing-description .highlight {
+      color: #1ABC9C;
+      font-weight: 600;
+    }
+    
+    /* Smooth scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body>
+  <!-- Load Firebase SDK scripts first, synchronously -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+  
+  <script>
+    // Verify Firebase loaded
+    if (typeof firebase !== 'undefined') {
+      console.log('✅ [HTML] Firebase SDK loaded successfully');
+      console.log('✅ [HTML] Firebase version: ' + firebase.SDK_VERSION);
+    } else {
+      console.error('❌ [HTML] Firebase SDK FAILED TO LOAD!');
+      console.error('Check your internet connection or if scripts are blocked');
+    }
+  </script>
+  
+  <!-- Load Flutter after Firebase is ready -->
+  <script src="flutter_bootstrap.js" async></script>
+  
+  <!-- Custom JavaScript Animations -->
+  <script>
+    // Wait for Flutter to load
+    window.addEventListener('flutter-first-frame', function() {
+      console.log('🎨 [ANIMATIONS] Initializing custom animations...');
+      initAnimations();
+    });
+    
+    function initAnimations() {
+      // Add intersection observer for scroll-triggered animations
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate-fade-in-up');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        
+        // Observe description elements
+        document.querySelectorAll('.landing-description').forEach(el => {
+          observer.observe(el);
+        });
+      }
+      
+      // Add parallax effect to decorative elements
+      document.addEventListener('mousemove', (e) => {
+        const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+        const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+        
+        document.querySelectorAll('.parallax-element').forEach(el => {
+          el.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+      });
+      
+      console.log('🎨 [ANIMATIONS] Custom animations initialized!');
+    }
+    
+    // Add animation class when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add smooth entrance animations to main elements
+      setTimeout(function() {
+        document.body.classList.add('animate-fade-in');
+      }, 100);
+    });
+  </script>
+</body>
+</html>

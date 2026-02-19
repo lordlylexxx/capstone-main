@@ -1,0 +1,845 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:mycapstone_project/app_theme.dart';
+import 'package:mycapstone_project/app_theme_controller.dart';
+
+/// Corporate Sidebar Component with Theme Support
+/// Features: Theme-aware colors, consistent item design, smooth animations
+class CorporateSidebar extends StatefulWidget {
+  final String? activePage;
+  final String? userName;
+  final String? userEmail;
+  final String? userRole;
+  final VoidCallback? onDashboard;
+  final VoidCallback? onCheckups;
+  final VoidCallback? onHealthMetrics;
+  final VoidCallback? onAnalytics;
+  final VoidCallback? onPrenatal;
+  final VoidCallback? onImmunization;
+  final VoidCallback? onPatientRecords;
+  final VoidCallback? onCommunicable;
+  final VoidCallback? onNonCommunicable;
+  final VoidCallback? onMortality;
+  final VoidCallback? onLogout;
+  final bool isCollapsed;
+  final ValueChanged<bool>? onCollapseChanged;
+
+  const CorporateSidebar({
+    super.key,
+    this.activePage,
+    this.userName,
+    this.userEmail,
+    this.userRole,
+    this.onDashboard,
+    this.onCheckups,
+    this.onHealthMetrics,
+    this.onAnalytics,
+    this.onPrenatal,
+    this.onImmunization,
+    this.onPatientRecords,
+    this.onCommunicable,
+    this.onNonCommunicable,
+    this.onMortality,
+    this.onLogout,
+    this.isCollapsed = false,
+    this.onCollapseChanged,
+  });
+
+  @override
+  State<CorporateSidebar> createState() => _CorporateSidebarState();
+}
+
+class _CorporateSidebarState extends State<CorporateSidebar>
+    with SingleTickerProviderStateMixin {
+  late bool _isCollapsed;
+  late AnimationController _animationController;
+  
+  // Track hover state for each item
+  final Map<String, bool> _hoveredItems = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _isCollapsed = widget.isCollapsed;
+    
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    
+    if (!widget.isCollapsed) {
+      _animationController.value = 1.0;
+    }
+  }
+
+  @override
+  void didUpdateWidget(CorporateSidebar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isCollapsed != widget.isCollapsed) {
+      _isCollapsed = widget.isCollapsed;
+      if (_isCollapsed) {
+        _animationController.reverse();
+      } else {
+        _animationController.forward();
+      }
+    }
+  }
+
+  void _toggleCollapse() {
+    setState(() {
+      _isCollapsed = !_isCollapsed;
+    });
+    
+    if (_isCollapsed) {
+      _animationController.reverse();
+    } else {
+      _animationController.forward();
+    }
+    
+    widget.onCollapseChanged?.call(_isCollapsed);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Use GetX to react to theme changes
+    return GetX<ThemeController>(
+      builder: (themeController) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        
+        // Get theme-aware colors
+        final sidebarBg = isDark 
+            ? (themeController.isSleep 
+                ? AppTheme.sleepSidebar 
+                : AppTheme.darkSidebar)
+            : AppTheme.lightSidebar;
+            
+        final primaryColor = themeController.primaryColor;
+        final textSecondary = isDark 
+            ? (themeController.isSleep 
+                ? AppTheme.sleepTextSecondary 
+                : AppTheme.darkTextSecondary)
+            : AppTheme.lightTextSecondary;
+
+        return AnimatedBuilder(
+          animation: _animationController,
+          builder: (context, child) {
+            final currentWidth = _isCollapsed
+                ? AppTheme.sidebarCollapsedWidth + 
+                  (AppTheme.sidebarExpandedWidth - AppTheme.sidebarCollapsedWidth) * _animationController.value
+                : AppTheme.sidebarExpandedWidth - 
+                  (AppTheme.sidebarExpandedWidth - AppTheme.sidebarCollapsedWidth) * (1 - _animationController.value);
+            
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              width: currentWidth,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    sidebarBg,
+                    sidebarBg.withOpacity(0.97),
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(4, 0),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  // Logo Header Section
+                  _buildLogoHeader(context, primaryColor),
+                  
+                  // Collapse Toggle
+                  _buildCollapseToggle(),
+                  
+                  const SizedBox(height: 8),
+                  
+                  // Menu Sections
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+                      children: [
+                        // Main Menu Section
+                        _buildSectionHeader(context, 'MAIN MENU', textSecondary),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'dashboard',
+                          icon: Icons.dashboard_rounded,
+                          label: 'Dashboard',
+                          isActive: widget.activePage == 'dashboard',
+                          onTap: widget.onDashboard ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'checkups',
+                          icon: Icons.assignment_turned_in_rounded,
+                          label: 'Check-ups',
+                          isActive: widget.activePage == 'checkups',
+                          onTap: widget.onCheckups ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'healthmetrics',
+                          icon: Icons.favorite_rounded,
+                          label: 'Health Metrics',
+                          isActive: widget.activePage == 'healthmetrics',
+                          onTap: widget.onHealthMetrics ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'analytics',
+                          icon: Icons.analytics_rounded,
+                          label: 'Analytics',
+                          isActive: widget.activePage == 'analytics',
+                          onTap: widget.onAnalytics ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        
+                        const SizedBox(height: 16),
+                        
+                        // Patient Care Section
+                        _buildSectionHeader(context, 'PATIENT CARE', textSecondary),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'prenatal',
+                          icon: Icons.pregnant_woman_rounded,
+                          label: 'Prenatal Care',
+                          isActive: widget.activePage == 'prenatal',
+                          onTap: widget.onPrenatal ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'immunization',
+                          icon: Icons.vaccines_rounded,
+                          label: 'Immunization',
+                          isActive: widget.activePage == 'immunization',
+                          onTap: widget.onImmunization ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'patients',
+                          icon: Icons.person_rounded,
+                          label: 'Patient Records',
+                          isActive: widget.activePage == 'patients',
+                          onTap: widget.onPatientRecords ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        
+                        const SizedBox(height: 16),
+                        
+                        // Disease Tracking Section
+                        _buildSectionHeader(context, 'DISEASE TRACKING', textSecondary),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'communicable',
+                          icon: Icons.coronavirus_rounded,
+                          label: 'Communicable',
+                          isActive: widget.activePage == 'communicable',
+                          onTap: widget.onCommunicable ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'noncommunicable',
+                          icon: Icons.health_and_safety_rounded,
+                          label: 'Non-Communicable',
+                          isActive: widget.activePage == 'noncommunicable',
+                          onTap: widget.onNonCommunicable ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                        _buildSidebarItem(
+                          context: context,
+                          id: 'mortality',
+                          icon: Icons.analytics_outlined,
+                          label: 'Mortality',
+                          isActive: widget.activePage == 'mortality',
+                          onTap: widget.onMortality ?? () {},
+                          primaryColor: primaryColor,
+                          textSecondary: textSecondary,
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                  // Theme Toggle
+                  _buildThemeToggle(context, primaryColor, textSecondary),
+                  
+                  // Logout Button
+                  _buildLogoutButton(context, textSecondary),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildLogoHeader(BuildContext context, Color primaryColor) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
+    return Container(
+      padding: EdgeInsets.symmetric(
+        vertical: _isCollapsed ? 16.0 : 24.0,
+        horizontal: _isCollapsed ? 8.0 : 16.0,
+      ),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            primaryColor.withOpacity(0.8),
+            primaryColor,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: primaryColor.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Logo Container - Corporate Design
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: _isCollapsed ? 50 : 70,
+            height: _isCollapsed ? 50 : 70,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white,
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 3,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                'assets/bg2.png',
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppTheme.primaryAqua,
+                          AppTheme.secondaryIceBlue,
+                        ],
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.medical_services_rounded,
+                      size: _isCollapsed ? 24 : 35,
+                      color: primaryColor,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          
+          if (!_isCollapsed) ...[
+            const SizedBox(height: 12),
+            // System Name
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: [Colors.white, Colors.white.withOpacity(0.9)],
+              ).createShader(bounds),
+              child: const Text(
+                'DSUHIS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                  letterSpacing: 2,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Smart Health System',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.8),
+                fontSize: 10,
+                letterSpacing: 0.5,
+              ),
+            ),
+            
+            if (widget.userName != null) ...[
+              const SizedBox(height: 16),
+              Divider(color: Colors.white.withOpacity(0.2)),
+              const SizedBox(height: 12),
+              
+              // User Avatar
+              Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: ClipOval(
+                  child: Image.asset(
+                    'assets/bg2.png',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        color: Colors.white.withOpacity(0.2),
+                        child: Icon(
+                          Icons.person,
+                          color: Colors.white,
+                          size: 28,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              
+              Text(
+                widget.userName!,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+              
+              if (widget.userEmail != null) ...[
+                const SizedBox(height: 2),
+                Text(
+                  widget.userEmail!,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 11,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+              
+              if (widget.userRole != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    widget.userRole!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCollapseToggle() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _toggleCollapse,
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.1),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedRotation(
+                  turns: _isCollapsed ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 300),
+                  child: Icon(
+                    _isCollapsed 
+                        ? Icons.chevron_right_rounded 
+                        : Icons.chevron_left_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                ),
+                if (!_isCollapsed) ...[
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Collapse Menu',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title, Color textSecondary) {
+    return FadeTransition(
+      opacity: _animationController,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 4,
+              height: 14,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppTheme.primaryAqua,
+                    AppTheme.secondaryIceBlue,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              title,
+              style: TextStyle(
+                color: textSecondary.withOpacity(0.6),
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1.5,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSidebarItem({
+    required BuildContext context,
+    required String id,
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required VoidCallback onTap,
+    required Color primaryColor,
+    required Color textSecondary,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isHovered = _hoveredItems[id] ?? false;
+    
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6.0),
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hoveredItems[id] = true),
+        onExit: (_) => setState(() => _hoveredItems[id] = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            gradient: isActive
+                ? LinearGradient(
+                    colors: [
+                      primaryColor.withOpacity(0.2),
+                      primaryColor.withOpacity(0.08),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  )
+                : isHovered
+                    ? LinearGradient(
+                        colors: [
+                          Colors.white.withOpacity(0.1),
+                          Colors.white.withOpacity(0.05),
+                        ],
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                      )
+                    : null,
+            borderRadius: BorderRadius.circular(12),
+            border: Border(
+              left: BorderSide(
+                color: isActive ? primaryColor : Colors.transparent,
+                width: 3,
+              ),
+            ),
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(12),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding: EdgeInsets.symmetric(
+                  vertical: 12, 
+                  horizontal: _isCollapsed ? 10 : 14,
+                ),
+                child: Row(
+                  mainAxisAlignment: _isCollapsed 
+                      ? MainAxisAlignment.center 
+                      : MainAxisAlignment.start,
+                  children: [
+                    // Icon Container
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: isActive
+                            ? primaryColor.withOpacity(0.2)
+                            : (isHovered
+                                ? Colors.white.withOpacity(0.1)
+                                : Colors.white.withOpacity(0.05)),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: isActive
+                            ? primaryColor
+                            : (isDark ? Colors.white70 : Colors.white70),
+                        size: 20,
+                      ),
+                    ),
+                    
+                    if (!_isCollapsed) ...[
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              label,
+                              style: TextStyle(
+                                color: isActive
+                                    ? Colors.white
+                                    : (isDark ? Colors.white70 : Colors.white70),
+                                fontSize: 13,
+                                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                                letterSpacing: 0.3,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      
+                      // Active indicator
+                      if (isActive)
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: primaryColor.withOpacity(0.5),
+                                blurRadius: 4,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildThemeToggle(BuildContext context, Color primaryColor, Color textSecondary) {
+    final isThemeControllerRegistered = Get.isRegistered<ThemeController>();
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () {
+            if (isThemeControllerRegistered) {
+              ThemeController.to.cycleTheme();
+            }
+          },
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.1),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: _isCollapsed 
+                  ? MainAxisAlignment.center 
+                  : MainAxisAlignment.center,
+              children: [
+                if (isThemeControllerRegistered) ...[
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: Icon(
+                      ThemeController.to.themeIcon,
+                      key: ValueKey(ThemeController.to.themeMode),
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ] else ...[
+                  Icon(
+                    Icons.light_mode_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ],
+                
+                if (!_isCollapsed) ...[
+                  const SizedBox(width: 10),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    child: Text(
+                      isThemeControllerRegistered 
+                          ? '${ThemeController.to.themeDisplayName} Mode'
+                          : 'Theme',
+                      key: ValueKey(isThemeControllerRegistered 
+                          ? ThemeController.to.themeMode 
+                          : 'default'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.white.withOpacity(0.5),
+                    size: 14,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLogoutButton(BuildContext context, Color textSecondary) {
+    return Container(
+      padding: const EdgeInsets.all(12.0),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: widget.onLogout ?? () async {
+            // Sign out logic here
+          },
+          borderRadius: BorderRadius.circular(10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  const Color(0xFFE53935).withOpacity(0.8),
+                  const Color(0xFFC62828),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFE53935).withOpacity(0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: _isCollapsed 
+                  ? MainAxisAlignment.center 
+                  : MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.logout_rounded,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                if (!_isCollapsed) ...[
+                  const SizedBox(width: 10),
+                  const Text(
+                    'Logout',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

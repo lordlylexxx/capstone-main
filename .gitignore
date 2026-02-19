@@ -1,0 +1,40 @@
+# Flutter
+.dart_tool/
+.flutter/
+build/
+.pub-cache/
+.pub/
+.packages
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+
+# iOS
+ios/Pods/
+ios/build/
+
+# Web
+web/build/
+
+# Firebase
+functions/node_modules/
+
+# Lock files
+*.lock
+pubspec.lock
+
+# Test files
+test/*.png
+test/*.jpg
+
